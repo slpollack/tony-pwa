@@ -209,15 +209,45 @@ export async function pullFromAirtable(cfg: AirtableConfig): Promise<{ workouts:
     if (jsonStr) {
       try { workouts.push(JSON.parse(jsonStr)); continue } catch (e) { /* fall through */ }
     }
+    // Reconstruct minimal lift array from per-lift AMRAP fields stored by the old iron-ledger app
+    // Field IDs: Squat AMRAP Weight/Reps, Bench AMRAP Weight/Reps, Deadlift AMRAP Weight/Reps, OHP AMRAP Weight/Reps
+    const amrapFields: Record<string, { weightId: string; repsId: string; nameKey: string }> = {
+      squat:    { weightId: 'fldx29ECcqaW46N2c', repsId: 'fldUIu6V2lWduCiFD', nameKey: 'Squat AMRAP Weight' },
+      bench:    { weightId: 'fldV9XG6Gs8KQRJB1', repsId: 'fldFI5QGC0Acho8Tn', nameKey: 'Bench AMRAP Weight' },
+      deadlift: { weightId: 'fldVLx6VxnKf8uog3', repsId: 'fldpFH3az6qImdwRB', nameKey: 'Deadlift AMRAP Weight' },
+      press:    { weightId: 'fldKGooRSafsBfWfd', repsId: 'fldio75swSt9uC6jw', nameKey: 'OHP AMRAP Weight' },
+    }
+    const week = f.Week || f['fldkirsZ8629JhZkc']
+    const reconstructedLifts: any[] = []
+    for (const [lift, flds] of Object.entries(amrapFields)) {
+      const weight = f[flds.nameKey] || f[flds.weightId]
+      const reps = f[flds.nameKey.replace('Weight', 'Reps')] || f[flds.repsId]
+      if (!weight || !reps) continue
+      reconstructedLifts.push({
+        lift,
+        sets: [{
+          setNum: 3, pct: week === 3 ? 0.95 : week === 2 ? 0.90 : 0.85,
+          prescribedReps: week === 3 ? 1 : week === 2 ? 3 : 5,
+          amrap: true,
+          prescribedWeight: weight,
+          weight,
+          plateBreakdown: [],
+          reps,
+          done: true
+        }],
+        supplemental: [],
+        accessories: []
+      })
+    }
     workouts.push({
       date: f.Date || f['fldpAkXuUJ1cgOB70'],
       cycle: f.Cycle || f['fld5iXQGJXZi4H8xa'],
-      week: f.Week || f['fldkirsZ8629JhZkc'],
+      week,
       day: f.Day || f['fldhWEtjlcgjmoEdC'],
       source: f.Source || f['fldf0bVKvZJ4lI3aX'] || 'imported',
       notes: f.Notes || f['fld8t37sIYAgLqCyq'] || '',
       rpe: f.RPE || f['fldn0GqTpxQabmhRx'],
-      lifts: []
+      lifts: reconstructedLifts
     })
   }
   workouts.sort((a, b) => a.date.localeCompare(b.date))
