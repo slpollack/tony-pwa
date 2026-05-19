@@ -5,6 +5,7 @@ import { TodayView } from './components/TodayView'
 import { TonyView } from './components/TonyView'
 import { HistoryView } from './components/HistoryView'
 import { ScheduleView } from './components/ScheduleView'
+import { OtherView } from './components/OtherView'
 import { SettingsView } from './components/SettingsView'
 
 type View = 'today' | 'coach' | 'schedule' | 'history' | 'other' | 'settings'
@@ -37,10 +38,8 @@ export default function App() {
         {view === 'coach' && <TonyView />}
         {view === 'history' && <HistoryView />}
         {view === 'schedule' && <ScheduleView />}
+        {view === 'other' && <OtherView />}
         {view === 'settings' && <SettingsView />}
-        {view !== 'today' && view !== 'coach' && view !== 'history' && view !== 'schedule' && view !== 'settings' && (
-          <div className="empty">{view.charAt(0).toUpperCase() + view.slice(1)} — coming soon</div>
-        )}
       </main>
       <div id="tonyRoot" />
     </>
