@@ -34,10 +34,11 @@ export function ScheduleView() {
   }
 
   function handleSkipDay() {
-    if (!window.confirm('Skip to next day?')) return
     const nextDay = getNextDay(currentDay)
     const { week, cycle } = getNextWeekAndCycle(currentWeek, currentCycle, currentDay)
     const wasWeek4End = currentWeek === 4 && currentDay === 'C'
+    const tmNote = wasWeek4End ? ' TMs will be bumped.' : ''
+    if (!window.confirm(`C${currentCycle} W${currentWeek} Day ${currentDay} → C${cycle} W${week} Day ${nextDay}.${tmNote} Continue?`)) return
     if (wasWeek4End) {
       const newTMs = progressTrainingMaxes(trainingMaxes, store.tmIncrement)
       store.updateSettings({ trainingMaxes: newTMs, currentDay: nextDay, currentWeek: week, currentCycle: cycle })
@@ -48,7 +49,7 @@ export function ScheduleView() {
   }
 
   function handleForceCycle() {
-    if (!window.confirm('Force-advance to next cycle? Bumps all TMs.')) return
+    if (!window.confirm(`C${currentCycle} W${currentWeek} Day ${currentDay} → C${currentCycle + 1} W1 Day A. All TMs will be bumped. Continue?`)) return
     const newTMs = progressTrainingMaxes(trainingMaxes, store.tmIncrement)
     store.updateSettings({
       trainingMaxes: newTMs,
