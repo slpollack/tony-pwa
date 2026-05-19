@@ -1,7 +1,7 @@
 // ScheduleView — port of renderSchedule() from wendler-tracker.html lines 1506-1563
 import { useState } from 'react'
 import { useStore } from '../store/useStore'
-import { LIFTS, LIFT_LABEL, WEEK_SCHEMES, getNextDay, getNextWeekAndCycle, progressTrainingMaxes, type DayId } from '../lib/wendler'
+import { LIFTS, LIFT_LABEL, WEEK_SCHEMES, type DayId } from '../lib/wendler'
 
 const DAY_LABELS: Record<DayId, string> = {
   A: 'A · Squat + Bench',
@@ -31,33 +31,6 @@ export function ScheduleView() {
     if (!window.confirm(`Set position to C${jumpCycle} W${jumpWeek} Day ${jumpDay}?`)) return
     store.setPosition(jumpCycle, jumpWeek, jumpDay)
     flash(`Position set: C${jumpCycle} W${jumpWeek} Day ${jumpDay}`)
-  }
-
-  function handleSkipDay() {
-    const nextDay = getNextDay(currentDay)
-    const { week, cycle } = getNextWeekAndCycle(currentWeek, currentCycle, currentDay)
-    const wasWeek4End = currentWeek === 4 && currentDay === 'C'
-    const tmNote = wasWeek4End ? ' TMs will be bumped.' : ''
-    if (!window.confirm(`C${currentCycle} W${currentWeek} Day ${currentDay} → C${cycle} W${week} Day ${nextDay}.${tmNote} Continue?`)) return
-    if (wasWeek4End) {
-      const newTMs = progressTrainingMaxes(trainingMaxes, store.tmIncrement)
-      store.updateSettings({ trainingMaxes: newTMs, currentDay: nextDay, currentWeek: week, currentCycle: cycle })
-    } else {
-      store.setPosition(cycle, week, nextDay)
-    }
-    flash(`Skipped to C${cycle} W${week} Day ${nextDay}`)
-  }
-
-  function handleForceCycle() {
-    if (!window.confirm(`C${currentCycle} W${currentWeek} Day ${currentDay} → C${currentCycle + 1} W1 Day A. All TMs will be bumped. Continue?`)) return
-    const newTMs = progressTrainingMaxes(trainingMaxes, store.tmIncrement)
-    store.updateSettings({
-      trainingMaxes: newTMs,
-      currentCycle: currentCycle + 1,
-      currentWeek: 1,
-      currentDay: 'A'
-    })
-    flash(`Advanced to Cycle ${currentCycle + 1}`)
   }
 
   return (
@@ -166,12 +139,6 @@ export function ScheduleView() {
         <div className="btn-row">
           <button className="primary" onClick={handleJump}>Set Position</button>
         </div>
-      </div>
-
-      {/* Skip / Force controls */}
-      <div className="btn-row">
-        <button className="secondary" onClick={handleSkipDay}>Skip to Next Day</button>
-        <button className="secondary" onClick={handleForceCycle}>Force Next Cycle</button>
       </div>
 
       {/* Status flash */}
