@@ -3,6 +3,7 @@ import { useStore } from './store/useStore'
 import { WEEK_SCHEMES } from './lib/wendler'
 import { TodayView } from './components/TodayView'
 import { TonyView } from './components/TonyView'
+import { HistoryView } from './components/HistoryView'
 import { SettingsView } from './components/SettingsView'
 
 type View = 'today' | 'coach' | 'schedule' | 'history' | 'other' | 'settings'
@@ -33,8 +34,9 @@ export default function App() {
       <main>
         {view === 'today' && <TodayView />}
         {view === 'coach' && <TonyView />}
+        {view === 'history' && <HistoryView />}
         {view === 'settings' && <SettingsView />}
-        {view !== 'today' && view !== 'coach' && view !== 'settings' && (
+        {view !== 'today' && view !== 'coach' && view !== 'history' && view !== 'settings' && (
           <div className="empty">{view.charAt(0).toUpperCase() + view.slice(1)} — coming soon</div>
         )}
       </main>
